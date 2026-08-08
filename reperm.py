@@ -27,7 +27,7 @@ def cmd(line):
 		os.system(line)
 
 
-# Dry-run if exeuted in the same folder as packages.list
+# Dry-run if not running on-device, must have local copy of packages.list
 if not (okgo := os.path.exists(pkg := "/data/system/packages.list")):
 	pkg = "packages.list"
 # Do it
