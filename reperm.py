@@ -16,7 +16,7 @@
 import os
 import sys
 
-pkgs = sys.argv[1:]
+pkgs = [x.strip("/ ") for x in sys.argv[1:]]
 if recon := (k := "--restorecon") in pkgs:
 	pkgs.remove(k)
 
@@ -38,8 +38,8 @@ with open(pkg) as f:
 			continue
 		ln[3] = ln[3].replace("/data/user/0/", "/data/data/")  # Translate explicit user to active user
 		cmd(f"chown -R {ln[1]}:{ln[1]} {ln[3]}")  # Do everything
-		if cache := (x for x in [ln[3] + "/cache", ln[3] + "/code_cache"] if os.path.exists(x)):  # But then special treatment for caches
+		if cache := (x for x in (ln[3] + "/cache", ln[3] + "/code_cache") if os.path.exists(x)):  # But then special treatment for caches
 			cmd(f"chgrp -R {int(ln[1]) + 10000} {' '.join(cache)}")
 		if recon:  # Optionally also SELinux restorecon
-			cmd(f"restorecon -R {ln[3]}")
+			cmd(f"restorecon -RDF {ln[3]}")
 print("Done.")
